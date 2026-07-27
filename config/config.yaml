@@ -2,7 +2,7 @@
 # at 16 microSteps and 16 Tooth pulleys
 
 board: MKS-DLC32 V2.1
-name: 3dpBurner3
+name: DrawBot Pen Plotter
 meta: villamany 30/Jan/2023
 
 kinematics:
@@ -18,12 +18,13 @@ axes:
   shared_stepper_disable_pin: I2SO.0
   x:
     steps_per_mm: 100
-    max_rate_mm_per_min: 16000
-    acceleration_mm_per_sec2: 1500
+    max_rate_mm_per_min: 4000
+    acceleration_mm_per_sec2: 300
     max_travel_mm: 895
     soft_limits: false
     homing:
-      cycle: 0
+      cycle: 1
+      allow_single_axis: true
       positive_direction: false
       mpos_mm: 0.000
       feed_mm_per_min: 200.000
@@ -41,12 +42,13 @@ axes:
 
   y:
     steps_per_mm: 100
-    max_rate_mm_per_min: 16000
-    acceleration_mm_per_sec2: 1500
+    max_rate_mm_per_min: 4000
+    acceleration_mm_per_sec2: 300
     max_travel_mm: 880
     soft_limits: false
     homing:
-      cycle: 0
+      cycle: 2
+      allow_single_axis: true
       positive_direction: false
       mpos_mm: 0.000
       feed_mm_per_min: 200.000
@@ -62,22 +64,30 @@ axes:
         step_pin: I2SO.5
         direction_pin: I2SO.6:high
 
-#  z:
-#    steps_per_mm: 10
-#    max_rate_mm_per_min: 6000
-#    acceleration_mm_per_sec2: 2000
-#    max_travel_mm: 10
-#    homing:
-#      cycle: 1
-#      mpos_mm: 1.3
-#      positive_direction: false
-#    motor0:
-#      rc_servo:
-#        pwm_hz: 50
-#        output_pin: NO_PIN
-#        min_pulse_us: 1000
-#        max_pulse_us: 2000
-        
+  z:
+    # Виртуальная ось подъёма пера:
+    # Z0  — перо полностью поднято
+    # Z-4 — перо полностью опущено
+    steps_per_mm: 100
+    max_rate_mm_per_min: 1000
+    acceleration_mm_per_sec2: 100
+    max_travel_mm: 4
+    soft_limits: true
+
+    homing:
+      cycle: 0
+      allow_single_axis: false
+      mpos_mm: 0.000
+      positive_direction: true
+
+    motor0:
+      rc_servo:
+        output_pin: gpio.22
+        pwm_hz: 50
+        min_pulse_us: 1000
+        max_pulse_us: 2000
+        timer_ms: 20
+
 i2so:
   bck_pin: gpio.16
   data_pin: gpio.21
@@ -92,7 +102,7 @@ sdcard:
   cs_pin: gpio.15
   card_detect_pin: NO_PIN
 #  card_detect_pin: gpio.39
-  
+
 control:
   safety_door_pin: NO_PIN
   reset_pin: NO_PIN
@@ -106,8 +116,9 @@ control:
 macros:
   startup_line0:
   startup_line1:
-  macro0:
-  macro1:
+  # Run from the terminal with $Macros/Run=0 or $Macros/Run=1.
+  macro0: "G90&G0Z0F500"
+  macro1: "G90&G0Z-4F500"
   macro2:
   macro3:
 
@@ -120,18 +131,13 @@ coolant:
 #  pin: gpio.22
 #  check_mode_start: true
 
-Laser:
-  pwm_hz: 5000
-  output_pin: gpio.32
-  disable_with_s0: false
-  s0_with_disable: false
-  tool_num: 0
-  speed_map: 0=0.000% 1000=100.000%
+# Laser spindle removed. FluidNC will create its default NoSpindle device.
+# GPIO32 therefore remains unused and available.
 #PWM:
 #  direction_pin: NO_PIN
 #  spinup_ms: 1000
 #  spindown_ms: 1000
-  
+
 user_outputs:
   analog0_pin: NO_PIN
   analog1_pin: NO_PIN
@@ -141,7 +147,7 @@ user_outputs:
   analog1_hz: 5000
   analog2_hz: 5000
   analog3_hz: 5000
-  #Beeper connector. Command: "M62 P0" turn beeper On. 
+  #Beeper connector. Command: "M62 P0" turn beeper On.
   #"G4 P0.5" wait for 0.5s. "M63 P0" turn beeper OFF
   digital0_pin: I2SO.7
   digital1_pin: NO_PIN
@@ -188,4 +194,3 @@ start:
 # Y_STEP I2SO.5
 # Y_DIR I2SO.6
 # BEEPER I2SO.7
-
